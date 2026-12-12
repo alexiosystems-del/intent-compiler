@@ -14,7 +14,7 @@ tocar las otras:
 
 | Capa | Archivo | Qué hace | Usa modelo? |
 |---|---|---|---|
-| 1. Extractor de intención | `extractor.py` | Texto/voz del cliente -> `Intent` (objeto Pydantic estricto) | Sí -- modelo chico/rápido (Claude Haiku), salida forzada por `tool_choice` |
+| 1. Extractor de intención | `extractor.py` | Texto/voz del cliente -> `Intent` (objeto Pydantic estricto) | Sí -- Claude Haiku primero, con respaldo secuencial a DeepSeek y Gemini si Claude falla (mismo patrón que `services/llmProviderCaller.js` del repo Node de ALEX IO) |
 | 2. Completado de defaults | `defaults.py` | Rellena huecos (tono, formato, público) con presets ya probados por sistema | No -- Python puro |
 | 3. Traductor de dialecto | `dialects/*.py` | `Intent` completo -> `CompiledPrompt` (system + user prompt) específico de Jarbi / ALEX IO / VibeCloud | No -- plantillas Python |
 | 4. Gatekeeper | `gatekeeper.py` | Chequea antes de ejecutar: si falta un dato crítico, devuelve UNA pregunta corta en vez de inventar | No -- Python puro |
@@ -35,6 +35,11 @@ input crudo del cliente
 ```bash
 pip install -r requirements.txt
 export ANTHROPIC_API_KEY=sk-ant-...
+# Opcionales -- respaldo si Claude falla o no está configurado. Se prueban
+# en orden (Claude -> DeepSeek -> Gemini) hasta que uno responda; el que
+# no tenga su key configurada se salta sin llamarlo.
+export DEEPSEEK_API_KEY=sk-...
+export GEMINI_API_KEY=...
 ```
 
 ## Uso
